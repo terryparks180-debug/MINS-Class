@@ -1,0 +1,20 @@
+service: music-man-api
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  stage: ${opt:stage, 'dev'}
+  region: ${opt:region, 'us-east-1'}
+
+functions:
+  validatePracticeSettings:
+    handler: handler.handler
+    events:
+      - httpApi:
+          method: POST
+          path: /validate-practice-settings
+
+# No environment secrets are required - the function is stateless and does
+# not touch the database. Do NOT add AWS credentials or keys here.

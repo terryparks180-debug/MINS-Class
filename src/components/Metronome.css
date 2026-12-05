@@ -79,3 +79,26 @@
   width: 100%;
   box-sizing: border-box;
 }
+
+.time-signature-display {
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #e94560;
+}
+
+.time-signature-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.time-signature-control select {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #0f3460;
+  background-color: #1a1a2e;
+  color: #eee;
+  font-size: 1rem;
+}

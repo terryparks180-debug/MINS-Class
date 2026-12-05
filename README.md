@@ -1,468 +1,285 @@
-
-# Music Man
-
-A React application for musicians to practice along with recorded audio, reducing interruptions during practice sessions.
-
-## Project Purpose
-
-Music Man solves the primary problem of reducing interruptions while a musician practices along with recorded audio. The interface prioritizes the controls a musician needs while actively holding or playing an instrument: current song, playback state, loop state, and tempo.
-
-## Documentation
-
-- [Product Requirements Document (PRD)](./docs/PRD.md)
-- [Task List](./docs/TASK_LIST.md)
-- [Workspace Rules](./docs/WORKSPACE_RULES.md)
-
-These documents were created during the scaffolding phase and should be reviewed against the Analyst's latest specification.
-
-## Technology
-
-### Prototype 1
-
-- **Frontend Framework:** React 18.3.1
-- **Build Tool:** Vite 5.4.0
-- **Audio Processing:** Web Audio API
-- **Persistence:** localStorage (browser-side)
-- **Testing:** Vitest, React Testing Library
-- **CI/CD:** GitHub Actions
-- **Node.js:** Version 22
-
-### Prototype 2
-
-The Prototype 2 assignment introduces:
-
-- **Database:** Supabase PostgreSQL
-- **Backend:** Local Node.js/Express API (planned)
-- **Frontend Integration:** React client communicating with the local API (planned)
-- **API Documentation:** OpenAPI 3.0 (pending)
-- **API Testing:** cURL smoke tests (pending)
-
-The database schema and sample data have been created in Supabase. Backend implementation and integration have not yet been verified.
-
-## Installation
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/terryparks180-debug/MINS-Class.git
-cd MINS-Class
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-Use Node.js 22 for development.
-
-## Running the Application
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-Open http://localhost:5173 in your browser.
-
-## Running Tests
-
-Run automated tests:
-
-```bash
-npm test
-```
-
-Run tests once without watch mode:
-
-```bash
-npm test -- --run
-```
-
-Run the linter:
-
-```bash
-npm run lint
-```
-
-Passing results have not yet been verified for the current merged project.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-Preview the production build:
-
-```bash
-npm run preview
-```
-
-## Level 1 User Stories
-
-The following ten user stories were selected for Music Man and carried forward into the Analyst's Level 2 Specification.
-
-The implementation descriptions below reflect the Prototype 1 design. They should not be interpreted as additional client requirements.
-
-### 1. Import Audio
-
-**User Story:** As a practicing musician, I want to import an audio file so that I can practice with the recording I need.
-
-**Prototype 1 Implementation:**
-
-- File import using a browser file input
-- Browser-supported audio formats
-- Audio data stored locally using base64 data URLs
-- No YouTube downloading or scraping
-
-**Component:** `SongLibrary.jsx`
-
-### 2. Section Looping
-
-**User Story:** As a practicing musician, I want to select loop start and end points so that I can repeat a difficult passage without stopping to rewind.
-
-**Prototype 1 Implementation:**
-
-- Loop enable/disable toggle
-- Loop start and end controls
-- Visual loop status
-- Repeated playback of the selected section
-
-**Component:** `AudioPlayer.jsx`
-
-### 3. Tempo Control
-
-**User Story:** As a practicing musician, I want to adjust playback tempo so that I can start slowly and increase speed as I improve.
-
-**Prototype 1 Implementation:**
-
-- Playback speed adjustment from 50% to 150%
-- Real-time playback rate changes
-- Visual tempo percentage display
-- Browser audio playback functionality
-
-**Component:** `AudioPlayer.jsx`
-
-### 4. Metronome
-
-**User Story:** As a practicing musician, I want to use a metronome so that I can keep a consistent beat.
-
-**Prototype 1 Implementation:**
-
-- Adjustable BPM
-- Audio click on each beat
-- Visual beat indicator
-- Start and stop controls
-
-**Component:** `Metronome.jsx`
-
-### 5. Count-In
-
-**User Story:** As a practicing musician, I want a count-in before playback so that I have time to prepare.
-
-**Prototype 1 Implementation:**
-
-- Configurable count-in beats
-- Visual countdown
-- Playback begins after the count-in
-- Default count-in settings selected during implementation
-
-**Component:** `AudioPlayer.jsx`
-
-The exact count-in behavior and defaults are Builder implementation decisions unless confirmed by the Client or Analyst.
-
-### 6. Save / Modify Songs
-
-**User Story:** As a practicing musician, I want to save song settings so that I can reuse my practice setup.
-
-**Prototype 1 Implementation:**
-
-- Browser localStorage persistence
-- Saved song names
-- Saved tempo settings
-- Saved loop start and end points
-- Saved loop enabled state
-
-**Component:** `App.jsx`
-
-Prototype 2 introduces database persistence, which will require additional integration work.
-
-### 7. Setlists
-
-**User Story:** As a performing musician, I want to create and reorder setlists so that songs follow my intended performance order.
-
-**Prototype 1 Implementation:**
-
-- Create named setlists
-- Add songs
-- Reorder songs
-- Remove songs
-- Delete setlists
-- Display song counts
-
-**Component:** `SetlistManager.jsx`
-
-### 8. Song Transitions
-
-**User Story:** As a performing musician, I want to advance between setlist songs so that rehearsal flows smoothly.
-
-**Prototype 1 Implementation:**
-
-- Manual song selection
-- Play Next Song control
-- Setlist navigation
-
-**Status:** Partially implemented; exact transition behavior requires clarification.
-
-Unresolved possibilities include:
-
-- Automatic transitions
-- Crossfading
-- Gapless playback
-- Custom transition timing
-
-These behaviors are not automatically required.
-
-**Component:** `SetlistManager.jsx`
-
-### 9. Search / Browse
-
-**User Story:** As a musician, I want to find songs by searching or browsing so that I can quickly locate practice material.
-
-**Prototype 1 Implementation:**
-
-- Search interface
-- Search of locally imported songs
-- Song browsing interface
-
-**Status:** Partially implemented.
-
-The source of the song catalog has not been fully specified. No external music API has been approved.
-
-**Component:** `SongBrowser.jsx`
-
-### 10. Sharing
-
-**User Story:** As a musician, I want to share a saved song or practice setup so that another musician can use the same material.
-
-**Prototype 1 Implementation:**
-
-- Clipboard-based configuration sharing
-- JSON containing practice settings
-- Audio files are not included in clipboard exports
-
-**Status:** Partially implemented.
-
-The sharing mechanism, permissions, and account requirements still need clarification.
-
-**Component:** `SongLibrary.jsx`
-
-## Project Structure
-
-The Prototype 1 React application includes:
-
-```text
-src/
-  App.jsx
-  App.css
-  index.css
-  main.jsx
-  components/
-    AudioPlayer.jsx
-    AudioPlayer.css
-    SongLibrary.jsx
-    SongLibrary.css
-    SetlistManager.jsx
-    SetlistManager.css
-    SongBrowser.jsx
-    SongBrowser.css
-    Metronome.jsx
-    Metronome.css
-  test/
-    setup.js
-    App.test.jsx
-    SongLibrary.test.jsx
-    SetlistManager.test.jsx
-    SongBrowser.test.jsx
-```
-
-Project documentation:
-
-```text
-docs/
-  PRD.md
-  TASK_LIST.md
-  WORKSPACE_RULES.md
-```
-
-Prototype 2 database scripts:
-
-```text
-db/
-  01_schema.sql
-  02_seed.sql
-```
-
-The local API and related testing files are required for Prototype 2 but have not yet been completed or verified.
-
-## Prototype 2 Database
-
-The Analyst's Level 2 Specification proposes six database entities:
-
-1. User
-2. Song
-3. PracticeSetting
-4. Setlist
-5. SetlistSong
-6. ShareRecord
-
-The schema and seed scripts are stored in:
-
-- `db/01_schema.sql`
-- `db/02_seed.sql`
-
-The scripts create the tables and insert three fictional test records per table.
-
-The scripts were executed successfully in Supabase, and the records were verified.
-
-The scripts still need to be verified together on a clean database project to fully satisfy the reproducibility requirement.
-
-### Database Design Notes
-
-The Analyst describes the six entities as a proposed implementation model.
-
-The User table does not automatically require user authentication.
-
-The current database contains fictional sample users for testing. Account registration, login, authorization, and sharing permissions require further clarification.
-
-## Prototype 2 Backend Requirements
-
-The Prototype 2 assignment requires a local backend API.
-
-Planned implementation:
-
-- Local Node.js/Express server
-- Supabase database connection
-- At least three GET endpoints
-- At least one write endpoint
-- React client communicates with the local API
-- No direct client-to-Supabase communication
-- Environment variables for database credentials
-- OpenAPI 3.0 documentation
-- cURL smoke tests
-
-Required repository artifacts:
-
-```text
-api/
-  openapi.yaml
-  README.md
-
-tests/
-  smoke.sh
-```
-
-The backend must use the Supabase service role key only in the server environment.
-
-Secrets must never be committed to GitHub or exposed in frontend code.
-
-## Major Implementation Decisions
-
-### Prototype 1
-
-1. **Audio Storage:** Browser localStorage with base64 audio data.
-2. **Frontend:** React and Vite.
-3. **Audio Processing:** Browser audio functionality.
-4. **Persistence:** Local browser storage.
-5. **Count-In:** Prototype-specific timing and default values.
-6. **Sharing:** Clipboard-based JSON configuration export.
-
-These are implementation decisions and should not automatically be interpreted as Analyst or Client requirements.
-
-### Prototype 2
-
-1. **Database:** Supabase PostgreSQL, required by the Prototype 2 assignment.
-2. **Schema:** Based on the Analyst's Level 2 proposed data model.
-3. **Backend:** Local API required by the assignment.
-4. **API Architecture:** Frontend communicates with the local API rather than directly with Supabase.
-5. **Testing:** API smoke tests and existing frontend verification.
-
-## Known Limitations
-
-- Browser localStorage has limited storage capacity.
-- Audio playback depends on browser-supported formats.
-- External music catalog integration has not been specified.
-- Song transition behavior requires clarification.
-- Sharing mechanisms and permissions require clarification.
-- Prototype 2 backend integration is not yet verified.
-- Current lint, automated test, and production build results need verification.
-
-## CI/CD
-
-GitHub Actions is configured to:
-
-1. Check out the repository.
-2. Set up Node.js 22.
-3. Install dependencies using `npm ci`.
-4. Run ESLint using `npm run lint`.
-5. Run automated tests using `npm test -- --run`.
-6. Build the application using `npm run build`.
-7. Upload build artifacts.
-
-Required verification steps must fail when errors occur.
-
-The current pipeline's passing status has not been verified.
-
-## Deployment Status
-
-**Not deployed to AWS.**
-
-AWS Amplify deployment has not been configured.
-
-The application is currently being developed and tested locally.
-
-## Questions for Client / Analyst
-
-### Story 8 — Song Transitions
-
-What exact transition behavior is required?
-
-Manual navigation exists in the prototype, but automatic transitions, crossfading, and other timing behaviors have not been confirmed.
-
-### Story 9 — Search / Browse
-
-What is the intended source of the searchable song catalog?
-
-The current prototype searches locally imported songs.
-
-### Story 10 — Sharing
-
-What sharing mechanism and permissions are required?
-
-The current prototype uses clipboard-based configuration sharing.
-
-### User Accounts
-
-The Level 2 database schema proposes a User entity.
-
-Does this represent actual user accounts, or is it only a database ownership model for the prototype?
-
-Authentication and account management should not be implemented without clarification.
-
-## Development Team
+# Music Man — Prototype 3
+
+A React web application for musicians to practice and perform along with
+recorded audio, with looping, tempo control, a metronome, setlists, and
+cloud-persisted practice settings.
 
 - **Client:** Hunter S. La Rocque
 - **Analyst:** William R. Nitto
 - **Builder:** Terry Parks
+- **Course:** MINS 350 — Fall 2026
+- **Repository:** https://github.com/terryparks180-debug/MINS-Class (branch: `master`)
 
-## Course
+> **Prototype 3 status:** All code is complete and verified locally
+> (lint, tests, production build). Live Supabase and AWS deployment require
+> manual account steps — see [Manual Steps Required](#manual-steps-required).
 
-MINS 350 — Fall 2026
+---
 
-## Repository
+## System Description
 
-https://github.com/terryparks180-debug/MINS-Class
+Music Man helps practicing and performing musicians work with recorded audio
+without constantly reaching for playback controls. A musician imports an
+audio file, sets loop points, adjusts playback speed, uses a metronome with
+count-in, saves practice settings, organizes songs into setlists, and can
+share practice configurations.
+
+## Main Functionality (Level 3 User Stories)
+
+| Story | Feature | Status |
+|-------|---------|--------|
+| US01 | Import Audio | Implemented (file → Song row in Supabase) |
+| US02 | Section Looping | Implemented (0.1s slider steps, arrow-key adjustable) |
+| US03 | Tempo Control | Implemented (50–150%, 1% arrow-key steps) |
+| US04 | Metronome | Implemented (BPM + time signatures 3/4, 4/4, 5/4, 7/8) |
+| US05 | Count-In | Implemented (per-song beat count, metronome BPM timing) |
+| US06 | Save/Modify Songs | Implemented (PracticeSetting rows in Supabase) |
+| US07 | Setlists | Implemented (create/add/remove/reorder, live Supabase) |
+| US08 | Autoplay | Implemented (per-setlist ON/OFF toggle, persisted) |
+| US09 | Search/Browse | Implemented (searches live Supabase song library) |
+| US10 | Sharing | Partial (clipboard config export; ShareRecord table exists) |
+| US11 | Precise Sliders | Implemented (native arrow-key support + visible focus) |
+| US12 | Keyboard Playback | Implemented (Spacebar Play/Pause, input-safe) |
+
+## Prototype 3 Architecture
+
+```text
+React + Vite frontend (AWS Amplify hosting)
+        │  anon key only (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)
+        ▼
+Supabase PostgreSQL ── User, Song, PracticeSetting,
+        │             Setlist, SetlistSong, ShareRecord
+        ▼
+AWS Lambda + API Gateway ── POST /validate-practice-settings
+        (independent API, Serverless Framework, serverless/)
+```
+
+The frontend talks **directly to Supabase** with the public anon key
+(Row Level Security enabled — see Builder Decisions). The Express API in
+`api/` is the Prototype 2 local backend, retained for reference; it is not
+required for Prototype 3.
+
+## Technology Stack
+
+- **Frontend:** React 18, Vite 5, plain CSS
+- **Database:** Supabase (PostgreSQL) via `@supabase/supabase-js`
+- **Independent API:** AWS Lambda (Node.js 22) + API Gateway via Serverless Framework v3
+- **Audio:** Web Audio API (decode + schedule, playback-rate, looping)
+- **Persistence fallback:** localStorage (offline/dev only)
+- **Tests:** Vitest + React Testing Library
+- **CI:** GitHub Actions, Node 22
+
+## Public URLs
+
+| Resource | URL | Status |
+|----------|-----|--------|
+| Frontend (AWS Amplify) | _pending deployment — see Manual Steps_ | INCOMPLETE |
+| API (API Gateway) | _pending deployment — see Manual Steps_ | INCOMPLETE |
+| Supabase | _project URL in `.env.local` (not committed)_ | INCOMPLETE |
+
+## Supabase Usage
+
+Schema migrations (run in the Supabase SQL Editor, in order):
+
+1. `db/01_schema.sql` — base Prototype 2 tables
+2. `db/02_seed.sql` — Prototype 2 sample data (optional)
+3. `db/03_level3_schema.sql` — Level 3 columns, unique index, RLS policies
+4. `db/04_level3_seed.sql` — one demo user + sample songs/setlists
+
+The app uses **one seeded demo user** because authentication requirements
+remain unresolved in the Level 3 Specification. The frontend performs real
+CRUD against all six tables.
+
+## Live Data Views
+
+- **Library** — fetches `Song` + `PracticeSetting`; import creates `Song`
+  (+ initial `PracticeSetting`); settings changes upsert `PracticeSetting`;
+  delete removes dependent rows then the `Song`.
+- **Browse** — fetches the same `Song` rows; searches title **and** artist;
+  selecting a result loads it into the shared Player.
+- **Setlists** — fetches `Setlist` + `SetlistSong` + `Song`; supports
+  create, rename data, add/remove/reorder songs (position column), delete,
+  and the persisted `autoplay_enabled` toggle.
+
+## Local Development Setup
+
+```bash
+git clone https://github.com/terryparks180-debug/MINS-Class.git
+cd MINS-Class
+npm install
+cp .env.example .env.local   # then fill in VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
+npm run dev                  # http://localhost:5173
+```
+
+Without Supabase env vars the app still runs and falls back to localStorage
+(useful for tests), but no live data is shown.
+
+### Required environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon/publishable key (safe for frontend) |
+| `VITE_VALIDATE_API_URL` | Optional; base URL of deployed Lambda API |
+
+Never commit `.env*` files or any service-role key.
+
+## Commands
+
+```bash
+npm install          # install dependencies
+npm run dev          # dev server
+npm run lint         # ESLint
+npm test -- --run    # Vitest (single run)
+npm run build        # production build → dist/
+npm run preview      # preview production build
+```
+
+Lambda API (optional local check):
+
+```bash
+cd serverless && npm install && node handler.js
+```
+
+## Demo Instructions
+
+1. Open the app (Amplify URL or `npm run dev`).
+2. **Library** — click *Import Audio*, choose an audio file. The song is
+   saved to Supabase and selected automatically.
+3. In the Player: enable **Loop**, focus a loop slider and press
+   **Arrow Left/Right** (0.1 s steps); adjust **Tempo** with arrows (1%
+   steps); press **Space** to play/pause. Click the Browse search box and
+   press Space — it types a space, it does not toggle playback.
+4. **Metronome** panel (top-right): change BPM (arrow keys = 1 BPM) and the
+   **Time** signature (3/4, 4/4, 5/4, 7/8). Beat dots match beats-per-bar.
+5. Change settings, switch songs, reload — saved `PracticeSetting` values
+   reload from Supabase.
+6. **Setlists** — create a setlist, add songs, reorder with ↑/↓, toggle
+   **Autoplay ON**, press *Play Next Song*. With autoplay ON the next song
+   starts when the current one ends; looping takes precedence; playback
+   stops after the last song.
+7. **Browse** — search by title or artist; click a card to load the song.
+8. **Share Config** (Library) copies the song's practice settings as JSON.
+
+## Deployment Details
+
+### AWS Amplify (frontend)
+
+1. Amplify Console → **New app** → **Host web app** → GitHub → authorize →
+   select `terryparks180-debug/MINS-Class`, branch `master`.
+2. Build settings (auto-detected Vite is fine):
+   - Build command: `npm run build` (or `npm ci && npm run build`)
+   - Output directory: `dist`
+3. After the first build, add environment variables in
+   **App settings → Environment variables**:
+   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
+     `VITE_VALIDATE_API_URL` (after Lambda deploy) — then redeploy.
+4. The app is publicly viewable; no login is required (authentication is
+   unresolved — see below).
+
+### Lambda API
+
+```bash
+cd serverless
+npm install
+npx serverless deploy        # requires AWS credentials configured locally
+```
+
+Copy the printed API Gateway base URL into `VITE_VALIDATE_API_URL` (no
+`/validate-practice-settings` suffix) and redeploy the frontend.
+
+## Manual Steps Required (INCOMPLETE ITEMS)
+
+The following could not be completed in this environment because they
+require Terry's Supabase/AWS accounts:
+
+1. **Supabase project** — the project referenced in `api/.env`
+   (`zhukupqwrhaciniwbdhd.supabase.co`) no longer resolves (deleted or
+   paused). Create a new project at supabase.com, run the four SQL files
+   above in the SQL Editor, and copy the project URL + anon key into
+   `.env.local` (local) and Amplify environment variables (production).
+2. **Amplify app** — connect the repo as described above.
+3. **Lambda API** — `cd serverless && npm install && npx serverless deploy`
+   with AWS credentials, then set `VITE_VALIDATE_API_URL`.
+4. After deploy: verify the public URL loads without login and
+   `POST /validate-practice-settings` returns JSON.
+
+## Builder Implementation Decisions
+
+These were **not** confirmed Client requirements; they are reasonable
+choices made to produce a working Prototype 3:
+
+- **Seeded demo user** (`10000000-…-00aa`) owns all rows because
+  authentication/account behavior is unresolved.
+- **Permissive RLS policies** (`USING (true)` for anon) are a temporary
+  prototype limitation; must be tightened if auth is ever added.
+- **Browse catalog = the imported Music Man library in Supabase.** No
+  external streaming catalog was approved.
+- **Slider steps:** loop points 0.1 s, playback speed 1%, metronome 1 BPM
+  (Analyst-proposed defaults adopted by the Builder).
+- **Spacebar = Play/Pause toggle** (same as the Play button). Pause vs Stop
+  keyboard semantics remain unresolved; the visible Stop button still
+  exists.
+- **Supported time signatures:** 3/4, 4/4, 5/4, 7/8. Accent = first beat of
+  each bar only; compound-meter accent rules were not confirmed.
+- **Metronome BPM/meter are stored per song** in `PracticeSetting`
+  (`metronome_bpm`, `beats_per_bar`, `beat_unit`) — separate from
+  `playback_rate_percent`. Prototype 2's `tempo_bpm` column is left in
+  place but unused.
+- **Autoplay:** advances when a song ends naturally; an active loop takes
+  precedence; playback stops after the last song; *Play Next Song* still
+  works manually.
+- **Audio files stay local** (data URL in memory/localStorage); the
+  `Song.audio_file_path` column stores the file name. Supabase Storage was
+  not wired up — documented limitation.
+- **Validation API:** `POST /validate-practice-settings` runs before saving
+  practice settings when `VITE_VALIDATE_API_URL` is set; unreachable API
+  never blocks saving.
+- **ShareRecord** exists in the schema; sharing UI remains the Prototype 2
+  clipboard JSON export.
+
+## Known Unresolved Requirements
+
+- Authentication / account workflow, user roles (explicitly **not**
+  implemented — no login was invented).
+- Pause vs Stop semantics for keyboard control.
+- Complete metronome meter range and compound-meter accent rules.
+- Sharing permission model.
+- Final external catalog decision.
+- Edge cases of autoplay not confirmed by the Client.
+
+## Known Issues / Limitations
+
+- Seed songs have no playable audio (placeholder file names) — import your
+  own audio to hear playback.
+- Imported audio is stored in the browser (localStorage/memory), not
+  Supabase Storage; very large files may not survive reload.
+- The Prototype 2 Express API (`api/`) targets the old schema and is not
+  used by the Prototype 3 frontend.
+- React `act()` warnings appear in test output (non-fatal).
+
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`), Node 22.x:
+checkout → setup Node → `npm ci` → `npm run lint` → `npm test -- --run` →
+`npm run build` → upload `dist/` artifacts. No `continue-on-error`.
+
+## Project Structure
+
+```text
+src/
+  App.jsx                  # views, state, Supabase sync, autoplay
+  lib/supabase.js          # Supabase client (anon key)
+  utils/api.js             # data layer (songs, settings, setlists)
+  components/              # AudioPlayer, Metronome, SongLibrary,
+                           # SongBrowser, SetlistManager (+ CSS)
+  test/                    # Vitest + Testing Library
+db/
+  01_schema.sql  02_seed.sql          # Prototype 2
+  03_level3_schema.sql  04_level3_seed.sql  # Prototype 3
+api/                       # Prototype 2 local Express API (reference)
+serverless/                # Lambda + API Gateway validation API
+tests/smoke.sh             # Prototype 2 API smoke tests
+firstproj/                 # preserved earlier project content
+docs/                      # PRD, task list, workspace rules
+```

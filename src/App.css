@@ -6,6 +6,22 @@
   color: #eee;
 }
 
+.loading {
+  text-align: center;
+  padding: 2rem;
+  font-size: 1.2rem;
+  color: #888;
+}
+
+.error {
+  background-color: #e94560;
+  color: white;
+  padding: 1rem;
+  margin: 1rem;
+  border-radius: 6px;
+  text-align: center;
+}
+
 .app-header {
   background-color: #16213e;
   padding: 1rem 2rem;

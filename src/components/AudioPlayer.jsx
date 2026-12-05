@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import PropTypes from 'prop-types'
 import './AudioPlayer.css'
 
-function AudioPlayer({ song, onUpdateSong }) {
+function AudioPlayer({ song, onUpdateSong, onSongEnded }) {
   const audioContextRef = useRef(null)
   const audioBufferRef = useRef(null)
   const sourceNodeRef = useRef(null)
-  const playbackRateRef = useRef(1.0)
   const startTimeRef = useRef(0)
   const pauseTimeRef = useRef(0)
   const loopTimeoutRef = useRef(null)
@@ -14,7 +14,6 @@ function AudioPlayer({ song, onUpdateSong }) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [countIn, setCountIn] = useState(4)
   const [isCountingIn, setIsCountingIn] = useState(false)
   const [countDisplay, setCountDisplay] = useState('')
 
@@ -38,18 +37,11 @@ function AudioPlayer({ song, onUpdateSong }) {
     }
   }, [song.audioData, initAudioContext])
 
-  useEffect(() => {
-    loadAudio()
-    return () => {
-      stopPlayback()
-    }
-  }, [loadAudio])
-
   const stopPlayback = useCallback(() => {
     if (sourceNodeRef.current) {
       try {
         sourceNodeRef.current.stop()
-      } catch (e) {
+      } catch {
         // Ignore if already stopped
       }
       sourceNodeRef.current = null
@@ -65,6 +57,21 @@ function AudioPlayer({ song, onUpdateSong }) {
     setIsCountingIn(false)
     setCountDisplay('')
   }, [])
+
+  // Reset decoded audio when the selected song changes.
+  useEffect(() => {
+    audioBufferRef.current = null
+    pauseTimeRef.current = 0
+    setCurrentTime(0)
+    setIsPlaying(false)
+  }, [song.id])
+
+  useEffect(() => {
+    loadAudio()
+    return () => {
+      stopPlayback()
+    }
+  }, [loadAudio, stopPlayback])
 
   const playAudio = useCallback((startTime = 0) => {
     if (!audioBufferRef.current || !audioContextRef.current) return
@@ -87,19 +94,28 @@ function AudioPlayer({ song, onUpdateSong }) {
 
     source.onended = () => {
       if (song.loopEnabled && song.loopStart !== null && song.loopEnd !== null) {
+        // Looping takes precedence: onSongEnded is intentionally NOT called
+        // while a loop is active.
         loopTimeoutRef.current = setTimeout(() => {
           playAudio(song.loopStart)
         }, 50)
       } else {
         setIsPlaying(false)
         pauseTimeRef.current = 0
+        if (onSongEnded) onSongEnded()
       }
     }
 
     setIsPlaying(true)
-  }, [song, stopPlayback])
+  }, [song, stopPlayback, onSongEnded])
+
+  const getCurrentTime = useCallback(() => {
+    if (!audioContextRef.current || !startTimeRef.current) return 0
+    return (audioContextRef.current.currentTime - startTimeRef.current) * song.tempo
+  }, [song.tempo])
 
   const handlePlayPause = useCallback(async () => {
+    if (isCountingIn) return
     await initAudioContext()
     await loadAudio()
 
@@ -108,11 +124,13 @@ function AudioPlayer({ song, onUpdateSong }) {
       pauseTimeRef.current = getCurrentTime()
       setIsPlaying(false)
     } else {
-      if (countIn > 0 && pauseTimeRef.current === 0) {
+      const countInBeats = song.countInBeats ?? 4
+      if (countInBeats > 0 && pauseTimeRef.current === 0) {
         setIsCountingIn(true)
-        let count = countIn
+        let count = countInBeats
         setCountDisplay(count.toString())
-        
+        const beatMs = 60000 / (song.metronomeBpm || 120)
+
         countIntervalRef.current = setInterval(() => {
           count -= 1
           if (count > 0) {
@@ -123,12 +141,33 @@ function AudioPlayer({ song, onUpdateSong }) {
             setCountDisplay('')
             playAudio()
           }
-        }, 60000 / (120 * 2)) // Assuming 120 BPM for count-in
+        }, beatMs)
       } else {
         playAudio()
       }
     }
-  }, [isPlaying, countIn, initAudioContext, loadAudio, playAudio, stopPlayback])
+  }, [isPlaying, isCountingIn, initAudioContext, loadAudio, playAudio, stopPlayback, getCurrentTime, song.countInBeats, song.metronomeBpm])
+
+  // Spacebar toggles the same Play/Pause action as the visible button.
+  // Builder decision: Space = Play/Pause toggle (Pause vs Stop semantics were
+  // not fully resolved in the Level 3 Specification). Ignored while typing in
+  // text fields or when a button/control has focus, to avoid double activation.
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.code !== 'Space' || e.repeat) return
+      const target = e.target
+      if (
+        target instanceof HTMLElement &&
+        target.closest('input, textarea, select, button, [contenteditable="true"]')
+      ) {
+        return
+      }
+      e.preventDefault()
+      handlePlayPause()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePlayPause])
 
   const handleStop = useCallback(() => {
     stopPlayback()
@@ -136,11 +175,6 @@ function AudioPlayer({ song, onUpdateSong }) {
     setIsPlaying(false)
     setCurrentTime(0)
   }, [stopPlayback])
-
-  const getCurrentTime = useCallback(() => {
-    if (!audioContextRef.current || !startTimeRef.current) return 0
-    return (audioContextRef.current.currentTime - startTimeRef.current) * song.tempo
-  }, [song.tempo])
 
   useEffect(() => {
     let animationFrame
@@ -239,9 +273,10 @@ function AudioPlayer({ song, onUpdateSong }) {
             type="range"
             min="0.5"
             max="1.5"
-            step="0.05"
+            step="0.01"
             value={song.tempo}
             onChange={(e) => handleTempoChange(e.target.value)}
+            aria-label="Playback speed"
           />
         </label>
       </div>
@@ -266,6 +301,7 @@ function AudioPlayer({ song, onUpdateSong }) {
                 step="0.1"
                 value={song.loopStart || 0}
                 onChange={(e) => handleLoopStartChange(e.target.value)}
+                aria-label="Loop start"
               />
             </div>
             <div>
@@ -277,6 +313,7 @@ function AudioPlayer({ song, onUpdateSong }) {
                 step="0.1"
                 value={song.loopEnd || duration}
                 onChange={(e) => handleLoopEndChange(e.target.value)}
+                aria-label="Loop end"
               />
             </div>
           </div>
@@ -284,6 +321,22 @@ function AudioPlayer({ song, onUpdateSong }) {
       </div>
     </div>
   )
+}
+
+AudioPlayer.propTypes = {
+  song: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    audioData: PropTypes.string,
+    tempo: PropTypes.number.isRequired,
+    loopEnabled: PropTypes.bool.isRequired,
+    loopStart: PropTypes.number,
+    loopEnd: PropTypes.number,
+    metronomeBpm: PropTypes.number,
+    countInBeats: PropTypes.number,
+  }).isRequired,
+  onUpdateSong: PropTypes.func.isRequired,
+  onSongEnded: PropTypes.func,
 }
 
 export default AudioPlayer

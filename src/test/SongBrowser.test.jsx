@@ -26,9 +26,9 @@ describe('SongBrowser', () => {
     expect(screen.getByPlaceholderText('Search songs...')).toBeInTheDocument()
   })
 
-  it('shows info message about song source', () => {
+  it('shows info message about the song catalog source', () => {
     render(<SongBrowser {...mockProps} />)
-    expect(screen.getByText(/song catalog source has not been decided/)).toBeInTheDocument()
+    expect(screen.getByText(/imported Music Man library/)).toBeInTheDocument()
   })
 
   it('filters songs based on search query', () => {

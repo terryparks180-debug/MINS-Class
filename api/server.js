@@ -21,7 +21,14 @@ if (!supabaseUrl || !supabaseKey) {
   process.exit(1);
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createClient(supabaseUrl, supabaseKey, {
+  auth: {
+    persistSession: false
+  },
+  realtime: {
+    ws: false // Disable WebSocket for Node.js 18 compatibility
+  }
+});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -195,7 +202,7 @@ app.put('/api/practice-settings/:songId', async (req, res) => {
     const { tempo_bpm, loop_start_seconds, loop_end_seconds, count_in_beats } = req.body;
 
     // Check if practice settings already exist
-    const { data: existing, error: checkError } = await supabase
+    const { data: existing } = await supabase
       .from('PracticeSetting')
       .select('setting_id')
       .eq('song_id', songId)
@@ -256,7 +263,7 @@ app.use((req, res) => {
 });
 
 // Error handler
-app.use((err, req, res, next) => {
+app.use((err, req, res) => {
   console.error('Unhandled error:', err);
   res.status(500).json({ error: 'Internal server error', details: err.message });
 });

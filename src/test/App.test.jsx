@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import App from '../App'
 
 describe('App', () => {
@@ -19,9 +19,14 @@ describe('App', () => {
     expect(screen.getByText('Setlists')).toBeInTheDocument()
   })
 
-  it('switches between views', () => {
+  it('switches between views', async () => {
     render(<App />)
-    
+
+    // Wait for initial data load to finish
+    await waitFor(() => {
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
+    })
+
     const libraryButton = screen.getByText('Library')
     const browseButton = screen.getByText('Browse')
     const setlistsButton = screen.getByText('Setlists')
@@ -30,14 +35,16 @@ describe('App', () => {
     expect(screen.getByText('Browse Songs')).toBeInTheDocument()
 
     fireEvent.click(setlistsButton)
-    expect(screen.getByText('Setlists')).toBeInTheDocument()
+    expect(screen.getAllByText('Setlists').length).toBeGreaterThan(0)
 
     fireEvent.click(libraryButton)
     expect(screen.getByText('Song Library')).toBeInTheDocument()
   })
 
-  it('shows empty state when no songs are imported', () => {
+  it('shows empty state when no songs are imported', async () => {
     render(<App />)
-    expect(screen.getByText(/No songs imported yet/)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText(/No songs imported yet/)).toBeInTheDocument()
+    })
   })
 })

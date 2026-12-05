@@ -201,3 +201,32 @@
   background-color: #0f3460;
   color: #eee;
 }
+
+.setlist-playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.autoplay-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: bold;
+  color: #e94560;
+  cursor: pointer;
+}
+
+.autoplay-badge {
+  color: #e94560;
+  font-size: 0.85rem;
+}
+
+.setlist-song-item.now-playing {
+  border-left: 4px solid #e94560;
+}
+
+.now-playing-label {
+  color: #e94560;
+  font-size: 0.85rem;
+}

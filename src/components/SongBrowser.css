@@ -97,3 +97,9 @@
   font-size: 0.9rem;
   text-align: center;
 }
+
+.song-card-artist {
+  margin: 0 0 0.25rem 0;
+  color: #e94560;
+  font-size: 0.9rem;
+}

@@ -35,4 +35,11 @@ export default [
       ],
     },
   },
+  {
+    // Node.js files (local API + serverless Lambda) need node globals.
+    files: ['api/**/*.js', 'serverless/**/*.js', 'tests/**/*.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ]

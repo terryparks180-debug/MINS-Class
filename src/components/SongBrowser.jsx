@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import PropTypes from 'prop-types'
 import './SongBrowser.css'
 
 function SongBrowser({ songs, onSelectSong }) {
   const [searchQuery, setSearchQuery] = useState('')
 
+  const query = searchQuery.toLowerCase()
   const filteredSongs = songs.filter(song =>
-    song.name.toLowerCase().includes(searchQuery.toLowerCase())
+    song.name.toLowerCase().includes(query) ||
+    (song.artist || '').toLowerCase().includes(query)
   )
 
   return (
@@ -25,12 +28,9 @@ function SongBrowser({ songs, onSelectSong }) {
       <div className="browser-content">
         <div className="info-message">
           <p>
-            <strong>Note:</strong> The song catalog source has not been decided yet.
-            Currently showing only imported songs from your local library.
-          </p>
-          <p>
-            To connect to an external music service (Spotify, YouTube, Apple Music, etc.),
-            a product decision is needed from the Client/Analyst.
+            <strong>Note:</strong> Browse searches your imported Music Man library
+            stored in Supabase. An external music catalog (Spotify, YouTube,
+            Apple Music, etc.) has not been approved by the Client.
           </p>
         </div>
 
@@ -48,6 +48,7 @@ function SongBrowser({ songs, onSelectSong }) {
               >
                 <div className="song-card-icon">🎵</div>
                 <h3>{song.name}</h3>
+                {song.artist && <p className="song-card-artist">{song.artist}</p>}
                 <p className="song-card-meta">
                   Tempo: {Math.round(song.tempo * 100)}%
                 </p>
@@ -58,12 +59,24 @@ function SongBrowser({ songs, onSelectSong }) {
 
         {searchQuery && filteredSongs.length === 0 && (
           <div className="empty-state">
-            <p>No songs match "{searchQuery}"</p>
+            <p>No songs match &quot;{searchQuery}&quot;</p>
           </div>
         )}
       </div>
     </div>
   )
+}
+
+SongBrowser.propTypes = {
+  songs: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      name: PropTypes.string.isRequired,
+      artist: PropTypes.string,
+      tempo: PropTypes.number,
+    })
+  ).isRequired,
+  onSelectSong: PropTypes.func.isRequired,
 }
 
 export default SongBrowser
