@@ -102,3 +102,9 @@
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
 }
+
+.no-audio-note {
+  margin: 0 0 1rem 0;
+  color: #e94560;
+  font-size: 0.9rem;
+}

@@ -302,20 +302,24 @@ function App() {
     }
   }
 
-  const playSongFromSetlist = useCallback((setlistId, song) => {
-    setActiveSetlistId(setlistId)
-    // Restore locally stored audio if this song was imported on this device.
+  // Select a song for playback, restoring locally stored audio data when the
+  // song came from Supabase (imported audio is not stored in the database).
+  const selectSong = useCallback((song) => {
     if (!song.audioData) {
       const stored = audioStoreRef.current[song.id] || localStorage.getItem(`musicman-audio-${song.id}`)
       if (stored) {
         audioStoreRef.current[song.id] = stored
         song = { ...song, audioData: stored }
         setSongs((prev) => prev.map((s) => (s.id === song.id ? { ...s, audioData: stored } : s)))
-        setCurrentSong((prev) => (prev && prev.id === song.id ? { ...prev, audioData: stored } : prev))
       }
     }
     setCurrentSong(song)
   }, [])
+
+  const playSongFromSetlist = useCallback((setlistId, song) => {
+    setActiveSetlistId(setlistId)
+    selectSong(song)
+  }, [selectSong])
 
   // Autoplay: when the current song ends naturally (looping takes precedence
   // inside AudioPlayer, which does not fire onEnded while looping), advance
@@ -368,7 +372,7 @@ function App() {
             songs={songs}
             currentSong={currentSong}
             onImportSong={handleImportSong}
-            onSelectSong={(song) => setCurrentSong(song)}
+            onSelectSong={selectSong}
             onUpdateSong={handleUpdateSong}
             onDeleteSong={handleDeleteSong}
           />
@@ -377,7 +381,7 @@ function App() {
         {!loading && currentView === 'browse' && (
           <SongBrowser
             songs={songs}
-            onSelectSong={(song) => setCurrentSong(song)}
+            onSelectSong={selectSong}
           />
         )}
 
@@ -390,7 +394,7 @@ function App() {
             onCreateSetlist={handleCreateSetlist}
             onUpdateSetlist={handleUpdateSetlist}
             onDeleteSetlist={handleDeleteSetlist}
-            onSelectSong={setCurrentSong}
+            onSelectSong={selectSong}
             onPlaySetlistSong={playSongFromSetlist}
           />
         )}

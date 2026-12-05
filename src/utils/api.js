@@ -159,58 +159,29 @@ export async function deleteSetlist(setlistId) {
 }
 
 // Reconcile a setlist's song membership and order with the desired ordered
-// list of song ids. Keeps existing SetlistSong rows where possible.
+// list of song ids. Membership rows are deleted and re-inserted because the
+// UNIQUE(setlist_id, position) constraint makes row-by-row position updates
+// prone to transient collisions. SetlistSong surrogate ids and
+// transition_note are not used by the Prototype 3 UI.
 export async function syncSetlistSongs(setlistId, orderedSongIds) {
   if (!isSupabaseConfigured) return
-  const { data: existing, error: fetchError } = await supabase
+
+  const { error: deleteError } = await supabase
     .from('SetlistSong')
-    .select('setlist_song_id, song_id, position')
+    .delete()
     .eq('setlist_id', setlistId)
-  if (fetchError) throw fetchError
+  if (deleteError) throw deleteError
 
-  const wanted = new Set(orderedSongIds)
-  const rows = existing || []
+  if (!orderedSongIds.length) return
 
-  // Delete rows for songs no longer in the setlist.
-  const toDelete = rows.filter((r) => !wanted.has(r.song_id)).map((r) => r.setlist_song_id)
-  if (toDelete.length) {
-    const { error } = await supabase.from('SetlistSong').delete().in('setlist_song_id', toDelete)
-    if (error) throw error
-  }
-
-  const remaining = rows.filter((r) => wanted.has(r.song_id))
-  const have = new Set(remaining.map((r) => r.song_id))
-
-  // Insert songs that are new to the setlist.
-  const toInsert = orderedSongIds.filter((id) => !have.has(id))
-  if (toInsert.length) {
-    const { error } = await supabase.from('SetlistSong').insert(
-      toInsert.map((songId) => ({
-        setlist_id: setlistId,
-        song_id: songId,
-        position: orderedSongIds.indexOf(songId) + 1,
-      }))
-    )
-    if (error) throw error
-  }
-
-  // Rewrite positions to match the desired order for every member row.
-  const { data: allRows, error: refetchError } = await supabase
-    .from('SetlistSong')
-    .select('setlist_song_id, song_id')
-    .eq('setlist_id', setlistId)
-  if (refetchError) throw refetchError
-
-  for (const row of allRows || []) {
-    const pos = orderedSongIds.indexOf(row.song_id) + 1
-    if (pos > 0) {
-      const { error } = await supabase
-        .from('SetlistSong')
-        .update({ position: pos })
-        .eq('setlist_song_id', row.setlist_song_id)
-      if (error) throw error
-    }
-  }
+  const { error } = await supabase.from('SetlistSong').insert(
+    orderedSongIds.map((songId, index) => ({
+      setlist_id: setlistId,
+      song_id: songId,
+      position: index + 1,
+    }))
+  )
+  if (error) throw error
 }
 
 // Practice setting fields that can be validated by the Lambda API.

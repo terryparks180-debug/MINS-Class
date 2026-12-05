@@ -252,6 +252,12 @@ function AudioPlayer({ song, onUpdateSong, onSongEnded }) {
         </button>
       </div>
 
+      {!song.audioData && (
+        <p className="no-audio-note">
+          No playable audio for this song. Import an audio file in the Library to hear playback.
+        </p>
+      )}
+
       <div className="time-display">
         <span>{formatTime(currentTime)}</span>
         <input
